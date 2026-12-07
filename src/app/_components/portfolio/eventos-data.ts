@@ -1,5 +1,5 @@
-// Eventos exibidos na seção "Eventos" — cada item vira um crachá (lanyard)
-// pendurado no canvas 3D. Os eventos são geridos no painel (/dashboard) e
+// Eventos exibidos na seção "Eventos" da home, em lista. Cada item pode ter
+// descrição, link e fotos. Os eventos são geridos no painel (/dashboard) e
 // vêm do banco; a lista abaixo é só o fallback caso o banco esteja fora.
 export type EventoImagem = {
   id: string;

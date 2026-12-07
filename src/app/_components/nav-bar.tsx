@@ -16,7 +16,7 @@ export function NavBar() {
         <div className="text-xl font-bold font-mono">
           <Link href="/" className="transition hover:opacity-80">
             <span className="text-primary-500">
-              {"< RBXYZ />"}
+              Ruan Bueno
             </span>
           </Link>
         </div>
@@ -27,41 +27,31 @@ export function NavBar() {
             href="/"
             className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
           >
-            Home
+            Início
           </Link>
           <Link
-            href="/#sobre"
+            href="/#trabalho"
             className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
           >
-            Bio
+            Trabalho
           </Link>
           <Link
             href="/#projetos"
             className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
           >
-            Portfolio
+            Projetos
           </Link>
           <Link
-            href="/#contato"
-            className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
-          >
-            Contact
-          </Link>
-          <Link
-            href="https://blog.ruan.allpines.com.br/"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/blog"
             className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
           >
             Blog
           </Link>
           <Link
-            href="https://ethos-iv.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/#contato"
             className="relative text-accent-gray transition hover:text-primary-500 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-primary-500 after:transition-all after:duration-300 hover:after:w-full"
           >
-            Ethos | Gestão de tempo
+            Contato
           </Link>
         </nav>
 
@@ -135,46 +125,35 @@ export function NavBar() {
               onClick={() => setIsMenuOpen(false)}
               className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
             >
-              Home
+              Início
             </Link>
             <Link
-              href="/#sobre"
+              href="/#trabalho"
               onClick={() => setIsMenuOpen(false)}
               className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
             >
-              Bio
+              Trabalho
             </Link>
             <Link
               href="/#projetos"
               onClick={() => setIsMenuOpen(false)}
               className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
             >
-              Portfolio
+              Projetos
             </Link>
             <Link
-              href="/#contato"
-              onClick={() => setIsMenuOpen(false)}
-              className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
-            >
-              Contact
-            </Link>
-            <Link
-              href="https://blog.ruan.allpines.com.br/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/blog"
               onClick={() => setIsMenuOpen(false)}
               className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
             >
               Blog
             </Link>
             <Link
-              href="https://ethos-theta.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/#contato"
               onClick={() => setIsMenuOpen(false)}
               className="block py-2 text-lg text-accent-gray transition hover:text-primary-500"
             >
-              Ethos | Gestão de tempo
+              Contato
             </Link>
             {status === "authenticated" ? (
               <>

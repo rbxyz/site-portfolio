@@ -5,7 +5,26 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Mail, MessageCircle } from "lucide-react";
 
-import { C, FONT } from "./tokens";
+import { CONTATO } from "./content";
+
+// Cores e fontes do hero original. O fundo acompanha o resto da página.
+const C = {
+  bg: "#0f0f0f",
+  brandDeep: "#31105C",
+  accent: "#8B5CF6",
+  text: "#F4F2EC",
+  textMuted2: "#b8b6ad",
+  textSecondary: "#8A877F",
+  textFaint: "#56564f",
+  border3: "#3a2a54",
+  strokeWord: "#6a6a6e",
+} as const;
+
+const FONT = {
+  anton: "var(--font-anton), sans-serif",
+  grotesk: "var(--font-grotesk), sans-serif",
+  mono: "var(--font-mono-sp), monospace",
+} as const;
 
 /** Headline split into lines/segments so the typewriter can fill it in order
  *  while preserving the per-segment color/stroke styling. */
@@ -43,7 +62,7 @@ const headlineLines: {
   {
     lineStyle: midLine,
     segments: [
-      { text: "em " },
+      { text: "em\u00a0" },
       {
         text: "software",
         style: {
@@ -130,29 +149,6 @@ function TypingHeadline() {
           })}
           {li === caretLine && <span className="kp-caret" aria-hidden="true" />}
         </div>
-      ))}
-    </>
-  );
-}
-
-const marqueeItems = [
-  "Projetos sob medida",
-  "20+ projetos",
-  "MarcaAI · AllProtect · Ethos",
-  "TypeScript · PostgreSQL · n8n · Power BI",
-];
-
-function MarqueeGroup({ gi }: { gi: number }) {
-  return (
-    <>
-      {marqueeItems.map((item, i) => (
-        <span
-          key={`${gi}-${i}`}
-          style={{ display: "flex", alignItems: "center" }}
-        >
-          <span style={{ padding: "0 22px" }}>{item}</span>
-          <span>✦</span>
-        </span>
       ))}
     </>
   );
@@ -263,7 +259,7 @@ function ContactModal({
         </h3>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <a
-            href="https://wa.me/5551997365697"
+            href={CONTATO.whatsapp.href}
             target="_blank"
             rel="noopener noreferrer"
             className="kp-hover"
@@ -279,12 +275,12 @@ function ContactModal({
                   letterSpacing: ".02em",
                 }}
               >
-                +55 51 99736-5697
+                {CONTATO.whatsapp.label}
               </span>
             </span>
           </a>
           <a
-            href="mailto:comercial@allpines.com.br"
+            href={`mailto:${CONTATO.email}`}
             className="kp-hover"
             style={optionStyle}
           >
@@ -298,7 +294,7 @@ function ContactModal({
                   letterSpacing: ".02em",
                 }}
               >
-                comercial@allpines.com.br
+                {CONTATO.email}
               </span>
             </span>
           </a>
@@ -443,11 +439,11 @@ export function Hero() {
           }}
         >
           <a
-            href="#sobre"
+            href="#trabalho"
             className="kp-hover"
             style={{ color: "inherit", textDecoration: "none" }}
           >
-            Sobre
+            Trabalho
           </a>
           <a
             href="#projetos"
@@ -463,9 +459,23 @@ export function Hero() {
           >
             Blog
           </Link>
-          <span className="kp-hover kp-hero-avail" style={{ color: C.accent }}>
+          <button
+            type="button"
+            onClick={() => setContactOpen(true)}
+            className="kp-hover kp-hero-avail"
+            style={{
+              color: C.accent,
+              background: "none",
+              border: 0,
+              padding: 0,
+              font: "inherit",
+              letterSpacing: "inherit",
+              textTransform: "inherit",
+              cursor: "pointer",
+            }}
+          >
             ● Disponível
-          </span>
+          </button>
         </span>
       </div>
 
@@ -586,7 +596,7 @@ export function Hero() {
           <text
             style={{
               font: `700 15px ${FONT.mono}`,
-              letterSpacing: "6px",
+              letterSpacing: "4px",
               fill: C.text,
               textTransform: "uppercase",
             }}
@@ -628,44 +638,6 @@ export function Hero() {
         }}
       >
         v.2026 · RS · ● all systems nominal
-      </div>
-
-      {/* bottom marquee */}
-      <div
-        className="kp-hero-marq"
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: 50,
-          zIndex: 8,
-          background: C.brandDeep,
-          color: C.text,
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <div
-          className="kp-marq"
-          style={{
-            display: "flex",
-            whiteSpace: "nowrap",
-            fontFamily: FONT.anton,
-            fontSize: 24,
-            letterSpacing: ".03em",
-            textTransform: "uppercase",
-          }}
-        >
-          {/* track = two identical halves; -50% shifts exactly one half.
-              each half = 2 groups so it always exceeds the viewport width,
-              preventing the empty gap after the last item. */}
-          <MarqueeGroup gi={0} />
-          <MarqueeGroup gi={1} />
-          <MarqueeGroup gi={2} />
-          <MarqueeGroup gi={3} />
-        </div>
       </div>
 
       <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />

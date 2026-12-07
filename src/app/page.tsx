@@ -1,32 +1,42 @@
-import { Hero } from "@/app/_components/portfolio/hero";
-import { Sobre } from "@/app/_components/portfolio/sobre";
-import { Projetos } from "@/app/_components/portfolio/projetos";
-import { UltimoPost } from "@/app/_components/portfolio/ultimo-post";
 import { Eventos } from "@/app/_components/portfolio/eventos";
-import { FooterCta } from "@/app/_components/portfolio/footer-cta";
+import { Hero } from "@/app/_components/portfolio/hero";
+import {
+  BlogRecentes,
+  Contato,
+  Projetos,
+  Stack,
+  Trabalho,
+} from "@/app/_components/portfolio/sections";
+import { SiteFooter } from "@/app/_components/portfolio/site-chrome";
 import { PortfolioEffects } from "@/app/_components/portfolio/use-portfolio-effects";
-import { C } from "@/app/_components/portfolio/tokens";
-import { getLatestPost } from "@/server/blog";
+import { listRecentPosts } from "@/server/blog";
 import { getEventos } from "@/server/eventos";
 
-// Re-fetch the latest blog post at most every 10 minutes. Event changes made
+// Re-fetch the latest blog posts at most every 10 minutes. Event changes made
 // in the dashboard revalidate this page right away.
 export const revalidate = 600;
 
 export default async function Home() {
-  const [latestPost, eventos] = await Promise.all([getLatestPost(), getEventos()]);
+  const [posts, eventos] = await Promise.all([listRecentPosts(4), getEventos()]);
 
   return (
-    <div style={{ background: C.bg, color: C.text }}>
+    <div className="pf">
       <PortfolioEffects />
-      <main>
-        <Hero />
-        <Sobre />
+      {/* Sem JS, o conteúdo que entra animado aparece direto. */}
+      <noscript>
+        <style>{`.pf [data-reveal], .pf [data-word] { opacity: 1 !important; transform: none !important; }`}</style>
+      </noscript>
+      {/* O hero tem o próprio menu, então a home não usa o SiteHeader. */}
+      <Hero />
+      <main className="pf-wrap">
+        <Trabalho />
         <Projetos />
-        {latestPost && <UltimoPost post={latestPost} />}
+        <Stack />
+        <BlogRecentes posts={posts} />
         <Eventos eventos={eventos} />
-        <FooterCta />
+        <Contato />
       </main>
+      <SiteFooter />
     </div>
   );
 }
