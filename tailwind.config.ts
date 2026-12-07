@@ -16,9 +16,8 @@ const config: Config = {
         mono: ["var(--font-geist-mono)", "monospace"],
       },
       colors: {
-        // Paleta do handoff do portfólio — mesma fonte de
-        // `src/app/_components/portfolio/tokens.ts` (C), exposta aqui como
-        // utilitários do Tailwind para as telas de admin (login/dashboard).
+        // Paleta das telas de admin (login/dashboard). O site público (home e
+        // blog) não usa estas cores: ele é monocromático (`.pf` em globals.css).
         primary: {
           DEFAULT: "#8B5CF6", // C.accent — roxo de destaque
           50: "#F3EEFE",

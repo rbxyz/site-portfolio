@@ -1,444 +1,157 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 
-import { C, FONT } from "./tokens";
 import type { Evento, EventoImagem } from "./eventos-data";
-
-// three.js + rapier are heavy: load them only on the client, on demand.
-const Lanyard = dynamic(() => import("@/app/_components/lanyard/lanyard"), {
-  ssr: false,
-});
-
-const reveal = (delay = 0) => ({
-  opacity: 0,
-  transform: "translateY(28px)",
-  transition: `opacity .8s cubic-bezier(.2,.7,.2,1) ${delay}s,transform .8s cubic-bezier(.2,.7,.2,1) ${delay}s`,
-});
+import { Section } from "./section";
 
 export function Eventos({ eventos }: { eventos: Evento[] }) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [inView, setInView] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const selectedIndex = eventos.findIndex((ev) => ev.id === selectedId);
-  const selected = selectedIndex >= 0 ? eventos[selectedIndex]! : null;
-
-  // Mount the canvas shortly before it scrolls into view and pause the
-  // render loop / physics whenever it's off-screen.
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        const visible = !!entry?.isIntersecting;
-        setInView(visible);
-        if (visible) setMounted(true);
-        else setSelectedId(null);
-      },
-      { rootMargin: "200px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const close = useCallback(() => setSelectedId(null), []);
+  const [openId, setOpenId] = useState<string | null>(null);
+  if (eventos.length === 0) return null;
 
   return (
-    <section
+    <Section
       id="eventos"
-      className="kp-section"
-      style={{
-        position: "relative",
-        background: C.bg,
-        color: C.text,
-        padding: "120px 4vw 80px",
-        overflow: "hidden",
-        borderTop: `1px solid ${C.border1}`,
-      }}
+      n="05"
+      kicker="Eventos"
+      title={{ text: "Onde eu", accent: "marquei presença." }}
+      note="Hackathons, feiras e encontros do ecossistema."
     >
-      <div
-        style={{
-          position: "absolute",
-          right: "-10%",
-          top: "30%",
-          width: "50vw",
-          height: "50vh",
-          background:
-            "radial-gradient(circle, rgba(181,123,255,.1), transparent 65%)",
-          filter: "blur(30px)",
-          pointerEvents: "none",
-        }}
-      />
-      <div style={{ maxWidth: 1240, margin: "0 auto", position: "relative" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 20,
-          }}
-        >
-          <div>
-            <div
-              data-reveal
-              style={{
-                ...reveal(),
-                font: `700 13px/1 ${FONT.mono}`,
-                letterSpacing: ".24em",
-                textTransform: "uppercase",
-                color: C.accent,
-                marginBottom: 24,
-              }}
-            >
-              04 / Eventos
-            </div>
-            <h2
-              data-reveal
-              style={{
-                ...reveal(0.08),
-                font: `700 clamp(34px,5vw,72px)/.98 ${FONT.grotesk}`,
-                letterSpacing: "-.035em",
-              }}
-            >
-              Onde eu <span style={{ color: C.accent }}>marquei presença.</span>
-            </h2>
-          </div>
-          <div
-            data-reveal
-            style={{
-              ...reveal(0.15),
-              font: `400 14px/1.5 ${FONT.mono}`,
-              color: C.textSecondary,
-              maxWidth: 300,
-              textAlign: "right",
-            }}
-          >
-            Um crachá por evento.
-            <br />
-            Toque pra ver as fotos, arraste pra balançar.
-          </div>
-        </div>
-
-        <div
-          ref={stageRef}
-          className="kp-lanyard-stage"
-          style={{
-            position: "relative",
-            height: "min(78vh, 760px)",
-            minHeight: 560,
-            marginTop: 24,
-            touchAction: "pan-y",
-          }}
-        >
-          {mounted && (
-            <Lanyard
-              events={eventos}
-              active={inView}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-            />
-          )}
-          <AnimatePresence>
-            {selected && (
-              <EventoPainel
-                key={selected.id}
-                evento={selected}
-                index={selectedIndex}
-                onClose={close}
-              />
-            )}
-          </AnimatePresence>
-        </div>
-
-        <ul
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: "20px 0 0",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: "10px 28px",
-            borderTop: `1px solid ${C.border2}`,
-          }}
-        >
-          {eventos.map((ev) => {
-            const isSelected = ev.id === selectedId;
-            return (
-              <li key={ev.id}>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    setSelectedId(isSelected ? null : ev.id);
-                    stageRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                  }}
-                  style={{
-                    background: "none",
-                    border: 0,
-                    padding: "4px 0",
-                    cursor: "pointer",
-                    font: `700 12px/1.4 ${FONT.mono}`,
-                    letterSpacing: ".12em",
-                    textTransform: "uppercase",
-                    color: isSelected ? C.text : ev.highlight ? C.accent : C.textSecondary,
-                    borderBottom: `1px solid ${isSelected ? C.accent : "transparent"}`,
-                  }}
-                >
-                  {ev.highlight ? "★ " : ""}
-                  {ev.name}
-                  {ev.edition ? ` · ${ev.edition}` : ""}
-                  {ev.highlight ? ` · ${ev.role}` : ""}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
+      <ul className="pf-list" data-reveal>
+        {eventos.map((ev) => (
+          <EventoRow
+            key={ev.id}
+            evento={ev}
+            open={openId === ev.id}
+            onToggle={() => setOpenId(openId === ev.id ? null : ev.id)}
+          />
+        ))}
+      </ul>
+    </Section>
   );
 }
 
-/** Details of the selected badge, shown beside (desktop) or below (mobile) it. */
-function EventoPainel({
+function EventoRow({
   evento,
-  index,
-  onClose,
+  open,
+  onToggle,
 }: {
   evento: Evento;
-  index: number;
-  onClose: () => void;
+  open: boolean;
+  onToggle: () => void;
 }) {
+  const bodyId = useId();
   const images = evento.images ?? [];
-  const [openImage, setOpenImage] = useState<number | null>(null);
-
-  // Esc closes the panel, unless the lightbox is open (it handles Esc itself).
-  useEffect(() => {
-    if (openImage !== null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [openImage, onClose]);
-
-  const meta = [evento.edition, evento.year, evento.location].filter(Boolean);
   const paragraphs = (evento.description ?? "").split(/\n\s*\n/).filter((p) => p.trim());
+  const hasDetails = paragraphs.length > 0 || images.length > 0 || !!evento.link || !!evento.location;
+  const [photo, setPhoto] = useState<number | null>(null);
 
-  return (
-    <motion.aside
-      className="kp-evento-panel"
-      aria-label={`Detalhes do evento ${evento.name}`}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 16 }}
-      transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
-      style={{
-        background: "rgba(31,31,31,.9)",
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
-        overflowY: "auto",
-        overscrollBehavior: "contain",
-        padding: "clamp(20px, 3vw, 36px)",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
-        <div
-          style={{
-            font: `700 12px/1 ${FONT.mono}`,
-            letterSpacing: ".2em",
-            textTransform: "uppercase",
-            color: C.accent,
-            paddingTop: 12,
-          }}
-        >
-          Evento · {String(index + 1).padStart(2, "0")}
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar detalhes"
-          style={{
-            flexShrink: 0,
-            width: 40,
-            height: 40,
-            display: "grid",
-            placeItems: "center",
-            borderRadius: "50%",
-            border: `1px solid ${C.border3}`,
-            background: "transparent",
-            color: C.text,
-            cursor: "pointer",
-          }}
-        >
-          <X size={18} />
-        </button>
-      </div>
-
-      <h3
-        style={{
-          font: `700 clamp(28px,3.4vw,46px)/1 ${FONT.grotesk}`,
-          letterSpacing: "-.03em",
-          margin: "14px 0 0",
-        }}
-      >
-        {evento.name}
-      </h3>
-
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "8px 14px",
-          marginTop: 14,
-          font: `700 12px/1.4 ${FONT.mono}`,
-          letterSpacing: ".1em",
-          textTransform: "uppercase",
-          color: C.textSecondary,
-        }}
-      >
-        <span
-          style={{
-            padding: "5px 10px",
-            borderRadius: 4,
-            ...(evento.highlight
-              ? { background: C.accent, color: C.text }
-              : { border: `1px solid ${C.border3}`, color: C.textMuted }),
-          }}
-        >
-          {evento.highlight ? "★ " : ""}
-          {evento.role}
-        </span>
-        {meta.map((m) => (
-          <span key={m}>{m}</span>
-        ))}
-      </div>
-
-      {paragraphs.map((p, i) => (
-        <p
-          key={i}
-          style={{
-            font: `400 15px/1.65 ${FONT.grotesk}`,
-            color: C.textMuted,
-            margin: i === 0 ? "22px 0 0" : "12px 0 0",
-            whiteSpace: "pre-line",
-          }}
-        >
-          {p}
-        </p>
-      ))}
-
-      {evento.link && (
-        <a
-          href={evento.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            marginTop: 18,
-            font: `700 12px/1 ${FONT.mono}`,
-            letterSpacing: ".12em",
-            textTransform: "uppercase",
-            color: C.accent,
-            textDecoration: "none",
-          }}
-        >
-          Ver mais <ArrowUpRight size={14} />
-        </a>
-      )}
-
-      <div
-        style={{
-          marginTop: 26,
-          paddingTop: 18,
-          borderTop: `1px solid ${C.border2}`,
-          font: `700 11px/1 ${FONT.mono}`,
-          letterSpacing: ".2em",
-          textTransform: "uppercase",
-          color: C.textSecondary,
-        }}
-      >
-        Fotos{images.length > 0 ? ` · ${images.length}` : ""}
-      </div>
-
-      {images.length === 0 ? (
-        <p style={{ font: `400 14px/1.5 ${FONT.mono}`, color: C.textFaint, margin: "14px 0 0" }}>
-          Ainda sem fotos deste evento.
-        </p>
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))",
-            gap: 8,
-            marginTop: 14,
-          }}
-        >
-          {images.map((img, i) => (
-            <button
-              key={img.id}
-              type="button"
-              onClick={() => setOpenImage(i)}
-              aria-label={`Abrir foto ${i + 1} de ${images.length}`}
-              style={{
-                padding: 0,
-                border: `1px solid ${C.border2}`,
-                borderRadius: 6,
-                overflow: "hidden",
-                background: C.border1,
-                aspectRatio: "1",
-                cursor: "zoom-in",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={img.url}
-                alt={`${evento.name} — foto ${i + 1}`}
-                loading="lazy"
-                decoding="async"
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {openImage !== null && (
-        <Lightbox
-          images={images}
-          index={openImage}
-          title={evento.name}
-          onChange={setOpenImage}
-          onClose={() => setOpenImage(null)}
+  const title = [evento.name, evento.edition].filter(Boolean).join(" · ");
+  const meta = (
+    <span className="pf-meta" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span style={evento.highlight ? { color: "var(--accent)" } : undefined}>
+        {evento.highlight ? "★ " : ""}
+        {evento.role}
+      </span>
+      {evento.year && <span className="pf-mono">{evento.year}</span>}
+      {hasDetails && (
+        <ChevronDown
+          size={15}
+          aria-hidden
+          style={{ transition: "transform .2s", transform: open ? "rotate(180deg)" : "none" }}
         />
       )}
-    </motion.aside>
+    </span>
+  );
+
+  if (!hasDetails) {
+    return (
+      <li>
+        <div className="pf-row">
+          <span className="pf-row-title">{title}</span>
+          {meta}
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <button
+        type="button"
+        className="pf-row"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={onToggle}
+      >
+        <span className="pf-row-title">{title}</span>
+        {meta}
+      </button>
+
+      <div id={bodyId} hidden={!open} className="pf-evento-body">
+        {evento.location && <div className="pf-meta">{evento.location}</div>}
+        {paragraphs.map((p, i) => (
+          <p key={i} className="pf-p" style={{ marginTop: 10, whiteSpace: "pre-line" }}>
+            {p}
+          </p>
+        ))}
+        {evento.link && (
+          <a
+            href={evento.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pf-link"
+            style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14 }}
+          >
+            Site do evento <ArrowUpRight size={14} aria-hidden />
+          </a>
+        )}
+        {images.length > 0 && (
+          <div className="pf-thumbs">
+            {images.map((img, i) => (
+              <button
+                key={img.id}
+                type="button"
+                className="pf-thumb"
+                onClick={() => setPhoto(i)}
+                aria-label={`Abrir foto ${i + 1} de ${images.length}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img.url} alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {photo !== null && (
+        <Lightbox
+          images={images}
+          index={photo}
+          title={evento.name}
+          onChange={setPhoto}
+          onClose={() => setPhoto(null)}
+        />
+      )}
+    </li>
   );
 }
 
-const lightboxButton = {
+const lightboxButton: React.CSSProperties = {
   width: 44,
   height: 44,
   display: "grid",
   placeItems: "center",
   borderRadius: "50%",
-  border: "1px solid rgba(244,242,236,.25)",
-  background: "rgba(0,0,0,.5)",
-  color: C.text,
+  border: "1px solid rgba(255,255,255,.2)",
+  background: "rgba(0,0,0,.55)",
+  color: "#ededed",
   cursor: "pointer",
-} as const;
+};
 
-/** Full-screen photo viewer. Portaled to <body> so it escapes the panel. */
+/** Visualizador de fotos em tela cheia, no <body> para escapar do layout. */
 function Lightbox({
   images,
   index,
@@ -495,7 +208,7 @@ function Lightbox({
       <img
         key={image.id}
         src={image.url}
-        alt={`${title} — foto ${index + 1}`}
+        alt={`${title}, foto ${index + 1}`}
         width={image.width}
         height={image.height}
         onClick={(e) => e.stopPropagation()}
@@ -531,9 +244,9 @@ function Lightbox({
             alignItems: "center",
             justifyContent: "center",
             gap: 18,
-            font: `700 12px/1 ${FONT.mono}`,
-            letterSpacing: ".14em",
-            color: C.text,
+            fontSize: 13,
+            color: "#ededed",
+            fontVariantNumeric: "tabular-nums",
           }}
         >
           <button

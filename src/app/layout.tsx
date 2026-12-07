@@ -1,13 +1,23 @@
 import "@/styles/globals.css";
-import { Inter, Anton, Space_Grotesk, Space_Mono } from "next/font/google";
+import { Anton, Geist, Geist_Mono, Space_Grotesk, Space_Mono } from "next/font/google";
 import { ThemeProvider } from "@/app/_components/theme-provider";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/app/providers";
 import { Toaster } from "sonner";
-import { ConsoleMessage } from "@/app/_components/console-message";
 
-const inter = Inter({ subsets: ["latin"] });
+// Variable names match tailwind.config.ts (font-sans / font-mono).
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
+// Fontes do hero da home.
 const anton = Anton({
   subsets: ["latin"],
   weight: "400",
@@ -28,9 +38,9 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata = {
-  title: "< Portfolio | Ruan Bueno />",
+  title: "Ruan Bueno · Desenvolvedor full-stack",
   description:
-    "Essa descrição com certeza não deve aparecer na tela do navegador, mas se aparecer, dá um visu aqui",
+    "Desenvolvo os sistemas internos de uma distribuidora: compras, armazém, logística, marketplace e atendimento.",
   icons: {
     icon: "/logo.png",
   },
@@ -39,6 +49,7 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#0f0f0f",
 };
 
 export default function RootLayout({
@@ -48,30 +59,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        {/* DNS prefetch e preconnect para melhor performance */}
-        <link rel="dns-prefetch" href="//api.screenshotone.com" />
-        <link
-          rel="preconnect"
-          href="https://api.screenshotone.com"
-          crossOrigin=""
-        />
-        <link rel="dns-prefetch" href="//fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link rel="dns-prefetch" href="//vercel.app" />
-        <link rel="dns-prefetch" href="//netlify.app" />
-        <link rel="dns-prefetch" href="//allpines.com.br" />
-
-        {/* Preload de recursos críticos */}
-        <link rel="preload" href="/logo.png" as="image" type="image/png" />
-        <link rel="preload" href="/ruan.png" as="image" type="image/jpeg" />
-      </head>
       <body
-        className={`${inter.className} ${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}
+        className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} ${spaceGrotesk.variable} ${spaceMono.variable} font-sans`}
       >
         <Providers>
           <ThemeProvider
@@ -85,7 +74,6 @@ export default function RootLayout({
         </Providers>
         <Analytics />
         <Toaster position="top-right" richColors />
-        <ConsoleMessage />
       </body>
     </html>
   );
